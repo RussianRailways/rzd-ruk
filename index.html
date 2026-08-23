@@ -1,172 +1,8 @@
-<div id="rzd-faction-root" style="background-color: #121417; margin: 0; padding: 20px 10px; border-radius: 8px;">
-<div class="scroll-progress">&nbsp;</div>
-<div style="display: flex; justify-content: center; margin-top: 10px;">
-	<img alt="Логотип РЖД" src="https://i.yapx.ru/dKNJ8.png" onerror="this.parentNode.style.display = 'none'" style="width: 350px; height: auto">
-</div>
-<div class="rzd-title rzd-main-header">Руководство ОАО &laquo;РЖД&raquo;</div>
-<div class="rt-content" id="cgb-app">
-	<div class="card" style="text-align: center;">
-		<div style="color: #ffd166; font-size: 16px; font-weight: 700; padding: 20px 0;">
-			<img alt="🚄" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f684.png" style="vertical-align: middle; width: 22px; height: 22px;"> Чух-Чух загружаемся...
-		</div>
-	</div>
-</div>
-
-<script type="text/javascript">
-//<![CDATA[
-window.renderRzdData = window.renderRzdData || function(json) {
-  var wrapper = document.getElementById("cgb-app");
-  if (!wrapper) return;
-  try {
-    if (!json || !json.table || !json.table.rows) {
-      throw new Error("Пустая таблица");
-    }
-    var allRows = [];
-    var rows = json.table.rows;
-    for (var i = 0; i < rows.length; i++) {
-      var r = rows[i];
-      if (!r || !r.c) continue;
-      allRows.push({
-        name: (r.c[0] && r.c[0].v ? r.c[0].v : "Вакантно").toString().trim(),
-        additional: (r.c[1] && r.c[1].v ? r.c[1].v : "").toString().trim(),
-        rank: (r.c[2] && r.c[2].v ? r.c[2].v : "").toString().trim(),
-        link: (r.c[3] && r.c[3].v ? r.c[3].v : "#").toString().trim(),
-        section: (r.c[4] && r.c[4].v ? r.c[4].v : "Руководящий состав").toString().trim()
-      });
-    }
-
-    var leader = null;
-    var data = [];
-    for (var j = 0; j < allRows.length; j++) {
-      var m = allRows[j];
-      var full = (m.rank + " " + m.section + " " + m.additional).toLowerCase();
-      if (!leader && (full.indexOf("министр") !== -1 || full.indexOf("начальник дорог") !== -1 || full.indexOf("лидер") !== -1 || m.section.toLowerCase().indexOf("лидер") === 0)) {
-        leader = m;
-      } else {
-        data.push(m);
-      }
-    }
-    if (!leader && data.length > 0) {
-      leader = data.shift();
-    }
-
-    var depts = [
-      { title: "Дирекция Управления Движением", match: function(t) { return t.indexOf("ДУД") !== -1 || t.indexOf("ДВИЖЕН") !== -1; }, members: [] },
-      { title: "Дирекция Тяги", match: function(t) { return t.indexOf("ДТ") !== -1 || t.indexOf("ТЯГИ") !== -1 || t.indexOf("ТЧЭ") !== -1; }, members: [] },
-      { title: "Корпоративный Университет", match: function(t) { return t.indexOf("УНИВЕРСИТЕТ") !== -1 || t.indexOf("КУ") !== -1 || t.indexOf("ПРЕПОДАВАТЕЛЬ") !== -1; }, members: [] },
-      { title: "Дирекция Инфраструктуры", match: function(t) { return t.indexOf("ДИ") !== -1 || t.indexOf("ИНФРАСТРУКТ") !== -1 || t.indexOf("ПЧ") !== -1 || t.indexOf("ШЧ") !== -1 || t.indexOf("ЭЧ") !== -1; }, members: [] }
-    ];
-
-    var managementMembers = [];
-    var remainingSenior = [];
-
-    for (var k = 0; k < data.length; k++) {
-      var item = data[k];
-      var fullStr = (item.rank + " " + item.additional + " " + item.section).toUpperCase();
-      var placed = false;
-      for (var d = 0; d < depts.length; d++) {
-        if (depts[d].match(fullStr)) {
-          depts[d].members.push(item);
-          placed = true;
-          break;
-        }
-      }
-      if (!placed) {
-        if (item.section.toLowerCase().indexOf("старший") !== -1) {
-          remainingSenior.push(item);
-        } else {
-          managementMembers.push(item);
-        }
-      }
-    }
-
-    function createCard(m) {
-      var isVac = m.name.toLowerCase().indexOf("вакант") !== -1 || m.name === "-";
-      var hasLink = !isVac && m.link && m.link !== "#";
-      var clk = hasLink ? " onclick=\"window.open('" + m.link + "','_blank')\"" : "";
-      var htmlCard = "<div class=\"transport-group " + (isVac ? "vacant-card" : "active-card") + "\"" + clk + ">";
-      if (hasLink) {
-        htmlCard += "<span class=\"rzd-vk-badge\">VK</span>";
-      }
-      htmlCard += "<div class=\"member-name " + (isVac ? "text-vacant" : "") + "\">" + m.name + "</div>";
-      if (m.rank) {
-        htmlCard += "<div class=\"member-rank\">" + m.rank + "</div>";
-      }
-      if (!isVac && m.additional && m.additional !== "-") {
-        htmlCard += "<div class=\"member-tag\">" + m.additional + "</div>";
-      }
-      htmlCard += "</div>";
-      return htmlCard;
-    }
-
-    var resultHtml = "";
-    if (leader) {
-      resultHtml += "<div class=\"card leader-wrapper-card\">";
-      resultHtml += "<div class=\"rzd-title\" style=\"margin-top: 0;\">Лидер фракции</div>";
-      resultHtml += "<div class=\"leader-box\">" + createCard(leader) + "</div>";
-      resultHtml += "</div>";
-    }
-
-    if (managementMembers.length > 0) {
-      resultHtml += "<div class=\"card\">";
-      resultHtml += "<div class=\"rzd-title\" style=\"margin-top: 0;\">Руководящий состав</div>";
-      resultHtml += "<div class=\"rt-members-grid\">";
-      for (var x = 0; x < managementMembers.length; x++) {
-        resultHtml += createCard(managementMembers[x]);
-      }
-      resultHtml += "</div></div>";
-    }
-
-    resultHtml += "<div class=\"card\">";
-    resultHtml += "<div class=\"rzd-title\" style=\"margin-top: 0;\">Старший состав</div>";
-
-    for (var y = 0; y < depts.length; y++) {
-      var dept = depts[y];
-      if (dept.members.length > 0) {
-        resultHtml += "<div class=\"dept-row-block\">";
-        resultHtml += "<div class=\"rzd-subtitle\">" + dept.title + "</div>";
-        resultHtml += "<div class=\"dept-members-row\">";
-        for (var z = 0; z < dept.members.length; z++) {
-          resultHtml += createCard(dept.members[z]);
-        }
-        resultHtml += "</div></div>";
-      }
-    }
-
-    if (remainingSenior.length > 0) {
-      resultHtml += "<div class=\"dept-row-block\">";
-      resultHtml += "<div class=\"rzd-subtitle\">Дополнительные службы</div>";
-      resultHtml += "<div class=\"dept-members-row\">";
-      for (var w = 0; w < remainingSenior.length; w++) {
-        resultHtml += createCard(remainingSenior[w]);
-      }
-      resultHtml += "</div></div>";
-    }
-
-    resultHtml += "</div>";
-    wrapper.innerHTML = resultHtml;
-  } catch (err) {
-    wrapper.innerHTML = "<div class=\"card\"><div class=\"rzd-title\" style=\"color:#ff4d4d; border-color:#660000;\">Ошибка обработки данных: " + err.message + "</div></div>";
-  }
-};
-
-(function() {
-  var SHEET_ID = "19hlmPvJIMldF6rmK8Y8GRmkt5jygL6HCIpcIwHoCfcs";
-  var SHEET_NAME = "Лист11";
-  var sId = "rzd-gviz-script-v4";
-  if (document.getElementById(sId)) return;
-  var script = document.createElement("script");
-  script.id = sId;
-  script.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=responseHandler:renderRzdData&sheet=" + encodeURIComponent(SHEET_NAME);
-  script.onerror = function() {
-    var el = document.getElementById("cgb-app");
-    if (el) el.innerHTML = "<div class=\"card\"><div class=\"rzd-title\" style=\"color:#ff4d4d; border-color:#660000;\">Ошибка загрузки таблицы Google</div></div>";
-  };
-  document.body.appendChild(script);
-})();
-//]]>
-</script>
-
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Руководство РЖД</title>
 <style type="text/css">
   @font-face {
     font-family: 'RussianRail G Pro';
@@ -185,9 +21,23 @@ window.renderRzdData = window.renderRzdData || function(json) {
     font-style: normal;
   }
 
+  body {
+    background-color: #121417;
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* Убираем внутренний скролл страницы */
+  }
+
   #rzd-faction-root, #rzd-faction-root * {
     font-family: 'RussianRail G Pro', Arial, sans-serif !important;
     box-sizing: border-box;
+  }
+
+  #rzd-faction-root {
+    background-color: #121417; 
+    margin: 0; 
+    padding: 20px 10px; 
+    border-radius: 8px;
   }
 
   #rzd-faction-root .rt-content {
@@ -383,38 +233,185 @@ window.renderRzdData = window.renderRzdData || function(json) {
     border-top-right-radius: 7px;
     transition: all 0.2s ease;
   }
-
-  #rzd-faction-root .scroll-progress {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 4px;
-    transform-origin: left;
-    transform: scaleX(0);
-    z-index: 999999;
-    background: linear-gradient(90deg, #ff3b30, #ff7a29, #ffd166, #ff3b30);
-    box-shadow: 0 0 8px rgba(255, 59, 48, 0.6), 0 0 18px rgba(255, 100, 0, 0.45);
-  }
-
-  @supports (animation-timeline: scroll()) {
-    #rzd-faction-root .scroll-progress {
-      animation-name: reading-progress;
-      animation-duration: 1s;
-      animation-timing-function: linear;
-      animation-fill-mode: forwards;
-      animation-timeline: scroll(root);
-    }
-    @keyframes reading-progress {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
-    }
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    #rzd-faction-root .scroll-progress {
-      display: none;
-    }
-  }
 </style>
+</head>
+<body>
+
+<div id="rzd-faction-root">
+<div style="display: flex; justify-content: center; margin-top: 10px;">
+	<img alt="Логотип РЖД" src="https://i.yapx.ru/dKNJ8.png" onerror="this.parentNode.style.display = 'none'" style="width: 350px; height: auto">
 </div>
+<div class="rzd-title rzd-main-header">Руководство ОАО &laquo;РЖД&raquo;</div>
+<div class="rt-content" id="cgb-app">
+	<div class="card" style="text-align: center;">
+		<div style="color: #ffd166; font-size: 16px; font-weight: 700; padding: 20px 0;">
+			<img alt="🚄" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f684.png" style="vertical-align: middle; width: 22px; height: 22px;"> Чух-Чух загружаемся...
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+window.renderRzdData = window.renderRzdData || function(json) {
+  var wrapper = document.getElementById("cgb-app");
+  if (!wrapper) return;
+  try {
+    if (!json || !json.table || !json.table.rows) {
+      throw new Error("Пустая таблица");
+    }
+    var allRows = [];
+    var rows = json.table.rows;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (!r || !r.c) continue;
+      allRows.push({
+        name: (r.c[0] && r.c[0].v ? r.c[0].v : "Вакантно").toString().trim(),
+        additional: (r.c[1] && r.c[1].v ? r.c[1].v : "").toString().trim(),
+        rank: (r.c[2] && r.c[2].v ? r.c[2].v : "").toString().trim(),
+        link: (r.c[3] && r.c[3].v ? r.c[3].v : "#").toString().trim(),
+        section: (r.c[4] && r.c[4].v ? r.c[4].v : "Руководящий состав").toString().trim()
+      });
+    }
+
+    var leader = null;
+    var data = [];
+    for (var j = 0; j < allRows.length; j++) {
+      var m = allRows[j];
+      var full = (m.rank + " " + m.section + " " + m.additional).toLowerCase();
+      if (!leader && (full.indexOf("министр") !== -1 || full.indexOf("начальник дорог") !== -1 || full.indexOf("лидер") !== -1 || m.section.toLowerCase().indexOf("лидер") === 0)) {
+        leader = m;
+      } else {
+        data.push(m);
+      }
+    }
+    if (!leader && data.length > 0) {
+      leader = data.shift();
+    }
+
+    var depts = [
+      { title: "Дирекция Управления Движением", match: function(t) { return t.indexOf("ДУД") !== -1 || t.indexOf("ДВИЖЕН") !== -1; }, members: [] },
+      { title: "Дирекция Тяги", match: function(t) { return t.indexOf("ДТ") !== -1 || t.indexOf("ТЯГИ") !== -1 || t.indexOf("ТЧЭ") !== -1; }, members: [] },
+      { title: "Корпоративный Университет", match: function(t) { return t.indexOf("УНИВЕРСИТЕТ") !== -1 || t.indexOf("КУ") !== -1 || t.indexOf("ПРЕПОДАВАТЕЛЬ") !== -1; }, members: [] },
+      { title: "Дирекция Инфраструктуры", match: function(t) { return t.indexOf("ДИ") !== -1 || t.indexOf("ИНФРАСТРУКТ") !== -1 || t.indexOf("ПЧ") !== -1 || t.indexOf("ШЧ") !== -1 || t.indexOf("ЭЧ") !== -1; }, members: [] }
+    ];
+
+    var managementMembers = [];
+    var remainingSenior = [];
+
+    for (var k = 0; k < data.length; k++) {
+      var item = data[k];
+      var fullStr = (item.rank + " " + item.additional + " " + item.section).toUpperCase();
+      var placed = false;
+      for (var d = 0; d < depts.length; d++) {
+        if (depts[d].match(fullStr)) {
+          depts[d].members.push(item);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        if (item.section.toLowerCase().indexOf("старший") !== -1) {
+          remainingSenior.push(item);
+        } else {
+          managementMembers.push(item);
+        }
+      }
+    }
+
+    function createCard(m) {
+      var isVac = m.name.toLowerCase().indexOf("вакант") !== -1 || m.name === "-";
+      var hasLink = !isVac && m.link && m.link !== "#";
+      var clk = hasLink ? " onclick=\"window.open('" + m.link + "','_blank')\"" : "";
+      var htmlCard = "<div class=\"transport-group " + (isVac ? "vacant-card" : "active-card") + "\"" + clk + ">";
+      if (hasLink) {
+        htmlCard += "<span class=\"rzd-vk-badge\">VK</span>";
+      }
+      htmlCard += "<div class=\"member-name " + (isVac ? "text-vacant" : "") + "\">" + m.name + "</div>";
+      if (m.rank) {
+        htmlCard += "<div class=\"member-rank\">" + m.rank + "</div>";
+      }
+      if (!isVac && m.additional && m.additional !== "-") {
+        htmlCard += "<div class=\"member-tag\">" + m.additional + "</div>";
+      }
+      htmlCard += "</div>";
+      return htmlCard;
+    }
+
+    var resultHtml = "";
+    if (leader) {
+      resultHtml += "<div class=\"card leader-wrapper-card\">";
+      resultHtml += "<div class=\"rzd-title\" style=\"margin-top: 0;\">Лидер фракции</div>";
+      resultHtml += "<div class=\"leader-box\">" + createCard(leader) + "</div>";
+      resultHtml += "</div>";
+    }
+
+    if (managementMembers.length > 0) {
+      resultHtml += "<div class=\"card\">";
+      resultHtml += "<div class=\"rzd-title\" style=\"margin-top: 0;\">Руководящий состав</div>";
+      resultHtml += "<div class=\"rt-members-grid\">";
+      for (var x = 0; x < managementMembers.length; x++) {
+        resultHtml += createCard(managementMembers[x]);
+      }
+      resultHtml += "</div></div>";
+    }
+
+    resultHtml += "<div class=\"card\">";
+    resultHtml += "<div class=\"rzd-title\" style=\"margin-top: 0;\">Старший состав</div>";
+
+    for (var y = 0; y < depts.length; y++) {
+      var dept = depts[y];
+      if (dept.members.length > 0) {
+        resultHtml += "<div class=\"dept-row-block\">";
+        resultHtml += "<div class=\"rzd-subtitle\">" + dept.title + "</div>";
+        resultHtml += "<div class=\"dept-members-row\">";
+        for (var z = 0; z < dept.members.length; z++) {
+          resultHtml += createCard(dept.members[z]);
+        }
+        resultHtml += "</div></div>";
+      }
+    }
+
+    if (remainingSenior.length > 0) {
+      resultHtml += "<div class=\"dept-row-block\">";
+      resultHtml += "<div class=\"rzd-subtitle\">Дополнительные службы</div>";
+      resultHtml += "<div class=\"dept-members-row\">";
+      for (var w = 0; w < remainingSenior.length; w++) {
+        resultHtml += createCard(remainingSenior[w]);
+      }
+      resultHtml += "</div></div>";
+    }
+
+    resultHtml += "</div>";
+    wrapper.innerHTML = resultHtml;
+
+    // Автоматическая передача высоты на форум без скроллов
+    setTimeout(function() {
+      var h = document.getElementById("rzd-faction-root").scrollHeight + 40;
+      window.parent.postMessage({ height: h }, "*");
+    }, 300);
+
+  } catch (err) {
+    wrapper.innerHTML = "<div class=\"card\"><div class=\"rzd-title\" style=\"color:#ff4d4d; border-color:#660000;\">Ошибка обработки данных: " + err.message + "</div></div>";
+  }
+};
+
+(function() {
+  var SHEET_ID = "19hlmPvJIMldF6rmK8Y8GRmkt5jygL6HCIpcIwHoCfcs";
+  var SHEET_NAME = "Лист11";
+  var sId = "rzd-gviz-script-v4";
+  if (document.getElementById(sId)) return;
+  var script = document.createElement("script");
+  script.id = sId;
+  script.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=responseHandler:renderRzdData&sheet=" + encodeURIComponent(SHEET_NAME);
+  script.onerror = function() {
+    var el = document.getElementById("cgb-app");
+    if (el) el.innerHTML = "<div class=\"card\"><div class=\"rzd-title\" style=\"color:#ff4d4d; border-color:#660000;\">Ошибка загрузки таблицы Google</div></div>";
+  };
+  document.body.appendChild(script);
+})();
+//]]>
+</script>
+</div>
+
+</body>
+</html>
