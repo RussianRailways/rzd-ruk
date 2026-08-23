@@ -28,7 +28,7 @@
             font-family: 'RussianRail G Pro', Arial, sans-serif !important;
             color: #ffffff;
             box-sizing: border-box;
-            overflow: hidden; /* Убираем скролл внутри страницы */
+            overflow: hidden;
         }
 
         #rzd-faction-root * {
@@ -318,7 +318,7 @@
 
       var htmlOut = "";
       
-      if, (leader) {
+      if (leader) {
         htmlOut += buildSection("Лидер фракции", [leader], false);
       }
       
@@ -339,7 +339,6 @@
 
       document.getElementById("rzd-app").innerHTML = htmlOut;
       
-      // Отправляем высоту на форум, чтобы рамка сама подстроилась
       setTimeout(function() {
         var height = document.body.scrollHeight;
         window.parent.postMessage({ height: height }, "*");
