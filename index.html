@@ -22,7 +22,7 @@
   }
 
   body {
-    background-color: #121417;
+    background-color: transparent;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -34,37 +34,30 @@
   }
 
   #rzd-faction-root {
-    background-color: #121417; 
+    background-color: transparent; 
     margin: 0; 
-    padding: 15px 10px 10px 10px; 
-    border-radius: 8px;
+    padding: 0; 
+    width: 100%;
   }
 
   #rzd-faction-root .rt-content {
-    max-width: 1200px;
-    margin: 0 auto;
     width: 100%;
   }
 
   #rzd-faction-root .rzd-title {
     text-align: center;
     font-weight: 700;
-    font-size: 18px;
+    font-size: 20px;
     color: #ff7a29;
-    letter-spacing: 0.5px;
-    padding: 12px 10px;
-    margin: 5px auto 18px auto;
-    max-width: 1200px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 14px 10px;
+    margin: 10px auto 25px auto;
+    width: 100%;
     border-bottom: 2px solid #3d2417;
     background-color: #1a1614;
     border-radius: 6px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-  }
-
-  #rzd-faction-root .rzd-main-header {
-    font-size: 20px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
   }
 
   #rzd-faction-root .rzd-subtitle {
@@ -238,10 +231,10 @@
 <body>
 
 <div id="rzd-faction-root">
-<div style="display: flex; justify-content: center; margin-top: 5px;">
+<div style="display: flex; justify-content: center; margin-bottom: 20px;">
 	<img alt="Логотип РЖД" src="https://i.yapx.ru/dKNJ8.png" onerror="this.parentNode.style.display = 'none'" style="width: 350px; height: auto">
 </div>
-<div class="rzd-title rzd-main-header">Руководство ОАО &laquo;РЖД&raquo;</div>
+<div class="rzd-title" style="text-align: center; font-weight: 700; font-size: 20px; color: #ff7a29; letter-spacing: 1px; text-transform: uppercase;">Руководство ОАО &laquo;РЖД&raquo;</div>
 <div class="rt-content" id="cgb-app">
 	<div class="card" style="text-align: center;">
 		<div style="color: #ffd166; font-size: 16px; font-weight: 700; padding: 20px 0;">
@@ -384,9 +377,8 @@ window.renderRzdData = window.renderRzdData || function(json) {
     resultHtml += "</div>";
     wrapper.innerHTML = resultHtml;
 
-    // Автоматическая передача точной высоты без пустого пространства внизу
     setTimeout(function() {
-      var h = document.getElementById("rzd-faction-root").scrollHeight + 10;
+      var h = document.getElementById("rzd-faction-root").scrollHeight + 15;
       window.parent.postMessage({ height: h }, "*");
     }, 250);
 
