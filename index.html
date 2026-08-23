@@ -25,7 +25,7 @@
     background-color: #121417;
     margin: 0;
     padding: 0;
-    overflow: hidden; /* Убираем внутренний скролл страницы */
+    overflow: hidden;
   }
 
   #rzd-faction-root, #rzd-faction-root * {
@@ -36,7 +36,7 @@
   #rzd-faction-root {
     background-color: #121417; 
     margin: 0; 
-    padding: 20px 10px; 
+    padding: 15px 10px 10px 10px; 
     border-radius: 8px;
   }
 
@@ -53,7 +53,7 @@
     color: #ff7a29;
     letter-spacing: 0.5px;
     padding: 12px 10px;
-    margin: 10px auto 18px auto;
+    margin: 5px auto 18px auto;
     max-width: 1200px;
     border-bottom: 2px solid #3d2417;
     background-color: #1a1614;
@@ -238,7 +238,7 @@
 <body>
 
 <div id="rzd-faction-root">
-<div style="display: flex; justify-content: center; margin-top: 10px;">
+<div style="display: flex; justify-content: center; margin-top: 5px;">
 	<img alt="Логотип РЖД" src="https://i.yapx.ru/dKNJ8.png" onerror="this.parentNode.style.display = 'none'" style="width: 350px; height: auto">
 </div>
 <div class="rzd-title rzd-main-header">Руководство ОАО &laquo;РЖД&raquo;</div>
@@ -289,7 +289,7 @@ window.renderRzdData = window.renderRzdData || function(json) {
     }
 
     var depts = [
-      { title: "Дирекция Управления Движением", match: function(t) { return t.indexOf("ДУД") !== -1 || t.indexOf("ДВИЖЕН") !== -1; }, members: [] },
+      { title: "Дирекция Управления Движением", match: function(t) { return t.indexOf("ДУД") !== -1 || t.indexOf("DVIZHEN") !== -1 || t.indexOf("ДВИЖЕН") !== -1; }, members: [] },
       { title: "Дирекция Тяги", match: function(t) { return t.indexOf("ДТ") !== -1 || t.indexOf("ТЯГИ") !== -1 || t.indexOf("ТЧЭ") !== -1; }, members: [] },
       { title: "Корпоративный Университет", match: function(t) { return t.indexOf("УНИВЕРСИТЕТ") !== -1 || t.indexOf("КУ") !== -1 || t.indexOf("ПРЕПОДАВАТЕЛЬ") !== -1; }, members: [] },
       { title: "Дирекция Инфраструктуры", match: function(t) { return t.indexOf("ДИ") !== -1 || t.indexOf("ИНФРАСТРУКТ") !== -1 || t.indexOf("ПЧ") !== -1 || t.indexOf("ШЧ") !== -1 || t.indexOf("ЭЧ") !== -1; }, members: [] }
@@ -384,11 +384,11 @@ window.renderRzdData = window.renderRzdData || function(json) {
     resultHtml += "</div>";
     wrapper.innerHTML = resultHtml;
 
-    // Автоматическая передача высоты на форум без скроллов
+    // Автоматическая передача точной высоты без пустого пространства внизу
     setTimeout(function() {
-      var h = document.getElementById("rzd-faction-root").scrollHeight + 40;
+      var h = document.getElementById("rzd-faction-root").scrollHeight + 10;
       window.parent.postMessage({ height: h }, "*");
-    }, 300);
+    }, 250);
 
   } catch (err) {
     wrapper.innerHTML = "<div class=\"card\"><div class=\"rzd-title\" style=\"color:#ff4d4d; border-color:#660000;\">Ошибка обработки данных: " + err.message + "</div></div>";
